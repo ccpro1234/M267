@@ -1,0 +1,1683 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Baccarat Ensemble Dashboard</title>
+<style>
+body{
+    margin:0;
+    min-height:100vh;
+    color:#fff;
+    font-family:'Segoe UI',Tahoma,sans-serif;
+
+    background:
+    radial-gradient(circle at top left,#1e3a8a 0%,transparent 30%),
+    radial-gradient(circle at top right,#7c3aed 0%,transparent 35%),
+    radial-gradient(circle at bottom,#059669 0%,transparent 35%),
+    #0f172a;
+}
+.wrap{
+    max-width:1200px;
+    margin:auto;
+    padding:12px;
+    padding-bottom:100px;
+}
+.panel{
+    background:rgba(255,255,255,.06);
+    backdrop-filter:blur(18px);
+
+    border:1px solid rgba(255,255,255,.12);
+
+    border-radius:18px;
+    padding:16px;
+    margin-bottom:14px;
+
+    box-shadow:
+    0 8px 30px rgba(0,0,0,.35);
+}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.card{
+    background:linear-gradient(
+      135deg,
+      rgba(255,255,255,.12),
+      rgba(255,255,255,.04)
+    );
+
+    border:1px solid rgba(255,255,255,.08);
+
+    padding:14px;
+    border-radius:16px;
+
+    text-align:center;
+
+    box-shadow:
+    0 6px 20px rgba(0,0,0,.25);
+
+    transition:.25s;
+}
+
+.card:hover{
+    transform:translateY(-3px);
+}
+.card span{
+    display:block;
+    margin-top:8px;
+
+    font-size:24px;
+    font-weight:900;
+
+    color:#fbbf24;
+
+    text-shadow:
+    0 0 15px rgba(251,191,36,.5);
+}
+.controls{
+    position:fixed;
+    right:15px;
+    bottom:15px;
+
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+
+    z-index:9999;
+}
+button{
+    padding:14px 18px;
+
+    border:none;
+
+    border-radius:14px;
+
+    font-weight:800;
+    font-size:15px;
+
+    cursor:pointer;
+
+    transition:.25s;
+
+    box-shadow:
+    0 6px 18px rgba(0,0,0,.35);
+}
+
+button:hover{
+    transform:translateY(-2px) scale(1.03);
+}
+
+button:active{
+    transform:scale(.97);
+}
+.b{
+    background:linear-gradient(135deg,#ff4d4d,#dc2626);
+    color:#fff;
+}
+
+.p{
+    background:linear-gradient(135deg,#60a5fa,#2563eb);
+    color:#fff;
+}
+
+.t{
+    background:linear-gradient(135deg,#4ade80,#16a34a);
+    color:#fff;
+}
+
+.u{
+    background:linear-gradient(135deg,#fbbf24,#f59e0b);
+    color:#111;
+}
+
+.c{
+    background:linear-gradient(135deg,#9ca3af,#4b5563);
+    color:#fff;
+}
+#bead{display:grid;grid-auto-flow:column;grid-template-rows:repeat(6,42px);grid-auto-columns:42px;gap:3px;overflow:auto}
+.cell{
+width:40px;
+height:40px;
+
+border-radius:50%;
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+font-weight:900;
+
+border:2px solid rgba(255,255,255,.25);
+
+box-shadow:
+0 0 12px rgba(255,255,255,.15);
+}
+.B{background:#ef4444}.P{background:#2563eb}.T{background:#16a34a}
+#history{
+    display:grid;
+    grid-template-columns:repeat(15,28px);
+    grid-auto-rows:28px;
+    gap:4px;
+
+    height:220px;
+
+    overflow-y:auto;
+    overflow-x:hidden;
+}
+.mark{
+    width:28px;
+    height:28px;
+    background:#374151;
+    border-radius:6px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:bold;
+    font-size:16px;
+}
+.signal{font-size:28px;font-weight:bold}
+
+@keyframes blink{
+  0%,100%{
+    opacity:1;
+    text-shadow:0 0 10px currentColor;
+  }
+  50%{
+    opacity:.3;
+  }
+}
+
+.blink{
+  animation:blink .8s infinite !important;
+  font-weight:bold;
+  display:inline-block;
+}
+h3{
+    margin-top:0;
+
+    color:#fbbf24;
+
+    font-size:18px;
+    letter-spacing:1px;
+
+    text-transform:uppercase;
+
+    border-bottom:
+    1px solid rgba(255,255,255,.1);
+
+    padding-bottom:10px;
+}
+
+hr{
+    border:none;
+    height:1px;
+
+    background:
+    rgba(255,255,255,.12);
+
+    margin:12px 0;
+}
+#loginBox{
+    backdrop-filter:blur(20px);
+}
+
+#loginBox > div{
+
+    background:
+    rgba(31,41,55,.92);
+
+    border:
+    1px solid rgba(255,255,255,.15);
+
+    box-shadow:
+    0 20px 50px rgba(0,0,0,.55);
+}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginBox" style="
+position:fixed;
+inset:0;
+background:#111827;
+display:flex;
+justify-content:center;
+align-items:center;
+z-index:99999;
+">
+
+<div style="
+background:#1f2937;
+padding:25px;
+border-radius:15px;
+width:320px;
+text-align:center;
+">
+
+<h2>เข้าสู่ระบบ</h2>
+
+<input id="user"
+placeholder="Username"
+style="
+width:100%;
+padding:12px;
+margin:8px 0;
+border:none;
+border-radius:8px;
+">
+
+<input id="pass"
+type="password"
+placeholder="Password"
+style="
+width:100%;
+padding:12px;
+margin:8px 0;
+border:none;
+border-radius:8px;
+">
+
+<div style="
+display:flex;
+align-items:center;
+gap:8px;
+margin:10px 0;
+">
+
+<input
+type="checkbox"
+id="showPass"
+style="
+width:18px;
+height:18px;
+">
+
+<label for="showPass">
+ดูรหัสผ่าน
+</label>
+
+</div>
+
+<button onclick="login()"
+style="
+width:100%;
+background:#16a34a;
+color:white;
+padding:12px;
+border:none;
+border-radius:8px;
+">
+เข้าสู่ระบบ
+</button>
+
+<div id="loginMsg"
+style="
+margin-top:10px;
+color:#ef4444;
+"></div>
+
+</div>
+</div>
+
+<div class="wrap" id="mainApp" style="display:none">
+<div class="panel">
+
+<div style="
+text-align:center;
+font-size:11px;
+font-weight:bold;
+color:#fbbf24;
+margin-bottom:12px;
+">
+
+</div>
+
+<div class="stats">
+<div class="card">P<br><span id="pCount">0</span></div>
+<div class="card">B<br><span id="bCount">0</span></div>
+<div class="card">T<br><span id="tCount">0</span></div>
+<div class="card">TOTAL<br><span id="totalCount">0</span></div>
+</div>
+</div>
+
+<div class="panel">
+
+<div class="signal" id="signal">รอข้อมูล</div>
+<div style="margin-top:8px">
+
+แทง :
+<span id="betSide">รอข้อมูล</span>
+
+</div>
+
+Confidence:
+<span id="conf">0</span>% |
+
+WinRate:
+<span id="winrate">0</span>%
+
+<br><br>
+WIN :
+<span id="winCount">0</span>
+
+|
+
+LOSE :
+<span id="loseCount">0</span>
+
+|
+
+AI HISTORY :
+<span id="historyCount">0</span>
+
+</div>
+
+<div class="panel controls">
+
+  <button class="p" onclick="addResult('P')">P</button>
+  <button class="b" onclick="addResult('B')">B</button>
+  <button class="t" onclick="addResult('T')">T</button>
+  <button class="u" onclick="undo()">UNDO</button>
+  <button class="c" onclick="clearAll()">CLEAR</button>
+
+</div>
+
+<div class="panel">
+
+  <h3>Bead Road</h3>
+
+  <div id="bead"></div>
+
+</div>
+
+<div style="
+display:grid;
+grid-template-columns:300px 1fr;
+gap:12px;
+">
+
+<div class="panel">
+
+<h3>ENGINE STATUS</h3>
+
+<div id="engineInfo"></div>
+
+</div>
+
+<div class="panel">
+
+<h3>AI Result History</h3>
+
+<div id="history"></div>
+
+</div>
+
+</div>
+
+<script>
+let results=JSON.parse(localStorage.getItem('results')||'[]');
+let aiMarks=JSON.parse(localStorage.getItem('aiMarks')||'[]');
+let wins=+localStorage.getItem('wins')||0;
+let loses=+localStorage.getItem('loses')||0;
+
+// สำหรับเก็บ Snapshot ก่อนกด P/B/T
+let undoStack = [];
+
+let lastSignal=null;
+let pendingSignal=null;
+
+const DEFAULT_ENGINE_STATS = {
+
+ pattern:{
+  win:0,
+  lose:0,
+  elo:1500,
+  loseStreak:0
+ },
+
+ trend:{
+  win:0,
+  lose:0,
+  elo:1500,
+  loseStreak:0
+ },
+
+ stat:{
+  win:0,
+  lose:0,
+  elo:1500,
+  loseStreak:0
+ },
+
+ markov:{
+  win:0,
+  lose:0,
+  elo:1500,
+  loseStreak:0
+ }
+
+};
+
+let engineStats =
+JSON.parse(
+localStorage.getItem('engineStats')
+||
+JSON.stringify(DEFAULT_ENGINE_STATS)
+);
+
+
+let lastEngineVotes = {};
+
+function getEngineWeight(name){
+
+ const e = engineStats[name];
+
+ const total =
+ e.win + e.lose;
+
+ let wr =
+ total
+ ? (e.win/total)*100
+ : 50;
+
+ let eloBonus =
+ (e.elo-1500)/20;
+
+ let recentBonus = 0;
+
+ if(total >= 20){
+
+   const recentWR =
+   Math.max(
+      40,
+      Math.min(
+      80,
+      wr
+      )
+   );
+
+   recentBonus =
+   recentWR - 50;
+
+ }
+
+ let weight =
+ wr +
+ eloBonus +
+ recentBonus;
+
+ if(e.loseStreak >= 5){
+
+   weight = 0;
+
+ }
+
+ return Math.max(
+   0,
+   Math.round(weight)
+ );
+
+}
+
+function save(){
+
+ localStorage.setItem(
+ 'engineStats',
+ JSON.stringify(engineStats)
+ );
+
+ localStorage.setItem(
+ 'results',
+ JSON.stringify(results)
+ );
+
+ localStorage.setItem(
+ 'aiMarks',
+ JSON.stringify(aiMarks)
+ );
+
+ localStorage.setItem(
+ 'wins',
+ wins
+ );
+
+ localStorage.setItem(
+ 'loses',
+ loses
+ );
+
+}
+function getSignal(){
+
+if(results.length < 4){
+   return {
+
+      patternWeight:0,
+      trendWeight:0,
+      statWeight:0,
+      markovWeight:0,
+
+      patternBPercent:50,
+      patternPPercent:50,
+
+      trendBPercent:50,
+      trendPPercent:50,
+
+      statBPercent:50,
+      statPPercent:50,
+
+      markovBPercent:50,
+      markovPPercent:50,
+
+      signal:'รอข้อมูล',
+      raw:null,
+
+      conf:50,
+
+      futureProb:50,
+
+      uncertainty:50,
+
+      risk:'รอข้อมูล',
+
+      streak:0,
+
+      volatility:0,
+
+      regime:'สมดุล'
+   };
+}
+
+ // Pattern Engine
+ let patternVote = null;
+
+ const last4 = results.slice(-4).join('');
+
+if(last4==="BPBP"){
+   patternVote="B";
+}
+else if(last4==="PBPB"){
+   patternVote="P";
+}
+else{
+
+   const bCount =
+   last4.split('').filter(x=>x==="B").length;
+
+   const pCount =
+   last4.split('').filter(x=>x==="P").length;
+
+   if(bCount > pCount){
+      patternVote = "B";
+   }
+   else if(pCount > bCount){
+      patternVote = "P";
+   }
+
+}
+
+lastEngineVotes.pattern =
+patternVote;
+
+ // Trend Engine
+ const trendData = results.slice(-6);
+
+ let trendB =
+ trendData.filter(x=>x==="B").length;
+
+ let trendP =
+ trendData.filter(x=>x==="P").length;
+let trendVote =
+trendB >= trendP ? "B" : "P";
+
+let trendTotal =
+Math.max(1, trendB + trendP);
+
+let trendBPercent =
+Math.round((trendB / trendTotal) * 100);
+
+let trendPPercent =
+100 - trendBPercent;
+
+lastEngineVotes.trend =
+trendVote;
+
+ // Stat Engine
+ const statData = results.slice(-12);
+
+ let statB =
+ statData.filter(x=>x==="B").length;
+
+ let statP =
+ statData.filter(x=>x==="P").length;
+
+let statVote =
+statB >= statP ? "B" : "P";
+
+lastEngineVotes.stat =
+statVote;
+const statTotal =
+Math.max(1, statB + statP);
+
+const statBPercent =
+Math.round((statB / statTotal) * 100);
+
+const statPPercent =
+100 - statBPercent;
+
+// Meta Voting
+let scoreB = 0;
+let scoreP = 0;
+
+/* =========================
+   STREAK ENGINE
+========================= */
+
+let streak = 1;
+
+for(let i=results.length-1;i>0;i--){
+
+   if(results[i]===results[i-1]){
+      streak++;
+   }else{
+      break;
+   }
+
+}
+
+if(streak >= 4){
+
+   const lastSide =
+   results[results.length-1];
+
+   if(lastSide==="B"){
+      scoreB += 60;
+   }else if(lastSide==="P"){
+      scoreP += 60;
+   }
+
+}
+
+if(streak >= 6){
+
+   const lastSide =
+   results[results.length-1];
+
+   if(lastSide==="B"){
+      scoreB += 40;
+   }else if(lastSide==="P"){
+      scoreP += 40;
+   }
+
+}
+
+/* =========================
+   CHOP ENGINE
+========================= */
+
+const last6 =
+results.slice(-6).join('');
+
+if(
+last6==="BPBPBP" ||
+last6==="PBPBPB"
+){
+
+   const lastSide =
+   results[results.length-1];
+
+   if(lastSide==="B"){
+      scoreP += 15;
+   }else{
+      scoreB += 15;
+   }
+
+}
+
+/* =========================
+   TRANSITION ENGINE
+========================= */
+
+let BB=0;
+let BP=0;
+let PB=0;
+let PP=0;
+
+for(let i=1;i<results.length;i++){
+
+   let prev = results[i-1];
+   let curr = results[i];
+
+   if(prev==="B" && curr==="B") BB++;
+   if(prev==="B" && curr==="P") BP++;
+
+   if(prev==="P" && curr==="B") PB++;
+   if(prev==="P" && curr==="P") PP++;
+
+}
+
+const last =
+results[results.length-1];
+
+if(last==="B"){
+
+   if(BB >= BP){
+      scoreB += 20;
+   }else{
+      scoreP += 20;
+   }
+
+}
+
+if(last==="P"){
+
+   if(PP >= PB){
+      scoreP += 20;
+   }else{
+      scoreB += 20;
+   }
+
+}
+
+/* =========================
+   VOLATILITY ENGINE
+========================= */
+
+let switches = 0;
+
+for(let i=1;i<results.length;i++){
+
+   if(results[i]!==results[i-1]){
+      switches++;
+   }
+
+}
+
+const volatility =
+switches / Math.max(1,results.length);
+
+let volatilityPenalty = 0;
+
+if(volatility > 0.65){
+   volatilityPenalty = 10;
+}
+
+/* =========================
+   ADAPTIVE WEIGHT ENGINE
+========================= */
+
+let patternWeight =
+getEngineWeight("pattern");
+
+let trendWeight =
+getEngineWeight("trend");
+
+let statWeight =
+getEngineWeight("stat");
+
+let markovWeight =
+Math.max(
+40,
+getEngineWeight("markov")
+);
+
+/* =========================
+   MARKOV 2 STEP ENGINE
+========================= */
+
+if(results.length >= 3){
+
+   let map = {};
+
+   for(let i=2;i<results.length;i++){
+
+      let key =
+      results[i-2] + results[i-1];
+
+      let next =
+      results[i];
+
+      if(!map[key]){
+         map[key] = {
+            B:0,
+            P:0
+         };
+      }
+
+      if(next==="B") map[key].B++;
+      if(next==="P") map[key].P++;
+
+   }
+const key =
+results[results.length-2] +
+results[results.length-1];
+
+let markovVote = null;
+
+if(map[key]){
+
+   if(map[key].B >= map[key].P){
+
+      scoreB += markovWeight;
+      markovVote = "B";
+
+   }else{
+
+      scoreP += markovWeight;
+      markovVote = "P";
+
+   }
+
+}
+
+lastEngineVotes.markov =
+markovVote;
+}
+/* =========================
+   REGIME DETECTION ENGINE
+========================= */
+
+let regime = "สมดุล";
+
+if(volatility < 0.35){
+
+   regime = "กำลังวิ่ง";
+
+   if(streak >= 3){
+
+      const lastSide =
+      results[results.length-1];
+
+      if(lastSide==="B"){
+         scoreB += 20;
+      }else{
+         scoreP += 20;
+      }
+
+   }
+
+}else if(volatility > 0.65){
+
+   regime = "สลับถี่";
+
+   const lastSide =
+   results[results.length-1];
+
+   if(lastSide==="B"){
+      scoreP += 15;
+   }else{
+      scoreB += 15;
+   }
+
+}
+
+
+
+if(regime==="กำลังวิ่ง"){
+
+   trendWeight = 50;
+   statWeight = 40;
+   patternWeight = 20;
+
+}
+
+if(regime==="สลับถี่"){
+
+   patternWeight = 50;
+   trendWeight = 20;
+   statWeight = 30;
+
+}
+
+const patternBPercent =
+patternVote==="B" ? 75 :
+patternVote==="P" ? 25 : 50;
+
+const patternPPercent =
+100 - patternBPercent;
+
+let markovBPercent = 50;
+let markovPPercent = 50;
+
+if(lastEngineVotes.markov==="B"){
+   markovBPercent = 60;
+   markovPPercent = 40;
+}
+
+if(lastEngineVotes.markov==="P"){
+   markovBPercent = 40;
+   markovPPercent = 60;
+}
+
+/* =========================
+   SELF LEARNING ENGINE
+========================= */
+
+let selfLearningBonus = 0;
+
+const totalAI =
+wins + loses;
+
+if(totalAI > 20){
+
+   const currentWR =
+   (wins / totalAI) * 100;
+
+   if(currentWR >= 60){
+      selfLearningBonus = 10;
+   }
+
+   if(currentWR >= 70){
+      selfLearningBonus = 20;
+   }
+
+}
+
+if(patternVote==="B") scoreB += patternWeight;
+if(patternVote==="P") scoreP += patternWeight;
+ scoreB += selfLearningBonus;
+scoreP += selfLearningBonus;
+
+ if(trendVote==="B") scoreB += trendWeight;
+if(trendVote==="P") scoreP += trendWeight;
+
+if(statVote==="B") scoreB += statWeight;
+if(statVote==="P") scoreP += statWeight;
+
+ let raw =
+ scoreB >= scoreP ? "B" : "P";
+
+let conf =
+Math.max(scoreB,scoreP);
+
+conf =
+conf - volatilityPenalty;
+
+if(conf===0){
+   conf=50;
+}
+// ===== เครื่องยนต์คาดการณ์อนาคต =====
+
+// Future Probability Engine
+let futureProb =
+Math.round(
+(Math.max(scoreB,scoreP)/100)*100
+);
+
+// Uncertainty Engine
+let uncertainty =
+100 - futureProb;
+
+// Confidence Engine
+let confidence =
+futureProb - (uncertainty * 0.3);
+
+confidence =
+Math.max(
+50,
+Math.min(
+95,
+Math.round(confidence)
+)
+);
+
+// Risk Engine
+let risk;
+
+if(confidence >= 80){
+   risk = "ต่ำ";
+}
+else if(confidence >= 65){
+   risk = "กลาง";
+}
+else{
+   risk = "สูง";
+}
+
+return{
+
+   patternWeight,
+   trendWeight,
+   statWeight,
+   markovWeight,
+
+   patternBPercent,
+   patternPPercent,
+
+   trendBPercent,
+   trendPPercent,
+
+   statBPercent,
+   statPPercent,
+
+   markovBPercent,
+   markovPPercent,
+
+   signal:
+   raw==="B"
+   ? "BANKER"
+   : "PLAYER",
+
+   raw,
+
+   conf:confidence,
+
+   futureProb,
+
+   uncertainty,
+
+   risk,
+
+   streak,
+
+  volatility:
+Math.round(volatility*100),
+
+regime
+
+};
+
+}
+function addResult(v){
+
+   // เก็บ Snapshot ก่อนแก้ไขข้อมูล
+   undoStack.push({
+
+      results:[...results],
+      aiMarks:[...aiMarks],
+
+      wins:wins,
+      loses:loses,
+
+      engineStats:
+      JSON.parse(JSON.stringify(engineStats))
+
+   });
+
+   if(pendingSignal){
+
+      const isWin =
+      (v === pendingSignal);
+
+      if(isWin){
+
+         wins++;
+         aiMarks.push('✓');
+
+      }else{
+
+         loses++;
+         aiMarks.push('✗');
+
+      }
+
+      Object.keys(lastEngineVotes)
+      .forEach(name=>{
+
+         const vote =
+         lastEngineVotes[name];
+
+         if(vote == null){
+            return;
+         }
+
+         if(vote===v){
+
+            engineStats[name].win++;
+            engineStats[name].loseStreak=0;
+            engineStats[name].elo += 12;
+
+         }else{
+
+            engineStats[name].lose++;
+            engineStats[name].loseStreak++;
+            engineStats[name].elo -= 8;
+
+         }
+
+      });
+
+      if(aiMarks.length > 150){
+         aiMarks.shift();
+      }
+
+   }
+
+   results.push(v);
+
+   update();
+
+}
+function undo(){
+
+   if(undoStack.length===0) return;
+
+   const snap =
+   undoStack.pop();
+
+   results =
+   snap.results;
+
+   aiMarks =
+   snap.aiMarks;
+
+   wins =
+   snap.wins;
+
+   loses =
+   snap.loses;
+
+   engineStats =
+   snap.engineStats;
+
+   update();
+
+}
+
+function clearAll(){
+
+ if(!confirm("Clear All Data ?"))
+ return;
+
+ // ล้างผลทั้งหมด
+ results = [];
+ aiMarks = [];
+ wins = 0;
+ loses = 0;
+
+ // รีเซ็ต AI Learning Engine
+ if(typeof DEFAULT_ENGINE_STATS !== "undefined"){
+
+   engineStats =
+   JSON.parse(
+     JSON.stringify(DEFAULT_ENGINE_STATS)
+   );
+
+ }else{
+
+   engineStats = {
+
+     pattern:{
+       win:0,
+       lose:0,
+       elo:1500,
+       loseStreak:0
+     },
+
+     trend:{
+       win:0,
+       lose:0,
+       elo:1500,
+       loseStreak:0
+     },
+
+     stat:{
+       win:0,
+       lose:0,
+       elo:1500,
+       loseStreak:0
+     },
+
+     markov:{
+       win:0,
+       lose:0,
+       elo:1500,
+       loseStreak:0
+     }
+
+   };
+
+ }
+
+ // ล้างผลโหวตล่าสุด
+ lastEngineVotes = {};
+
+ // ล้าง localStorage
+ localStorage.removeItem('results');
+ localStorage.removeItem('aiMarks');
+ localStorage.removeItem('wins');
+ localStorage.removeItem('loses');
+ localStorage.removeItem('engineStats');
+
+ // บันทึกค่าใหม่ที่รีเซ็ตแล้ว
+ save();
+
+ update();
+
+}
+
+function update(){
+
+ const bead = document.getElementById('bead');
+
+ const signalEl = document.getElementById('signal');
+ const betSideEl = document.getElementById('betSide');
+ const confEl = document.getElementById('conf');
+ const winrateEl = document.getElementById('winrate');
+
+ const historyEl = document.getElementById('history');
+ const engineInfoEl = document.getElementById('engineInfo');
+
+ const pCountEl = document.getElementById('pCount');
+ const bCountEl = document.getElementById('bCount');
+ const tCountEl = document.getElementById('tCount');
+ const totalCountEl = document.getElementById('totalCount');
+
+ const winCountEl = document.getElementById('winCount');
+ const loseCountEl = document.getElementById('loseCount');
+ const historyCountEl = document.getElementById('historyCount');
+
+ bead.innerHTML='';
+
+results.forEach((r,index)=>{
+
+   const d=document.createElement('div');
+
+   d.className='cell '+r;
+
+   d.textContent=r;
+
+   const row =
+   (index % 6) + 1;
+
+   const col =
+   Math.floor(index / 6) + 1;
+
+   d.style.gridRow=row;
+   d.style.gridColumn=col;
+
+   bead.appendChild(d);
+
+});
+
+ let p=results.filter(x=>x==='P').length;
+ let b=results.filter(x=>x==='B').length;
+ let t=results.filter(x=>x==='T').length;
+
+pCountEl.textContent=p;
+bCountEl.textContent=b;
+tCountEl.textContent=t;
+totalCountEl.textContent=results.length;
+
+let s = getSignal();
+
+signalEl.textContent = s.signal;
+betSideEl.textContent = s.signal;
+
+// สีสัญญาณ
+if(s.raw === "B"){
+   signalEl.style.color = "#ef4444";
+}
+else if(s.raw === "P"){
+   signalEl.style.color = "#3b82f6";
+}
+else{
+   signalEl.style.color = "#ffffff";
+}
+
+// Confidence
+confEl.textContent =
+Math.min(95,
+Math.max(50,s.conf));
+
+lastSignal = s.raw;
+pendingSignal = s.raw;
+
+ let totalDec=wins+loses;
+winCountEl.textContent = wins;
+loseCountEl.textContent = loses;
+
+historyCountEl.textContent =
+aiMarks.length;
+ winrateEl.textContent=
+totalDec
+?((wins/totalDec)*100).toFixed(2)
+:'0.00';
+
+historyEl.innerHTML='';
+
+aiMarks.forEach(m=>{
+
+   let d = document.createElement('div');
+
+   d.className = 'mark';
+
+   d.textContent = m;
+
+  if(m === "✓"){
+
+   d.style.color="#ffffff";
+
+   d.style.background="#16a34a";
+
+}
+ if(m === "✗"){
+
+   d.style.color="#ffffff";
+
+   d.style.background="#dc2626";
+
+}
+  historyEl.appendChild(d);
+
+});
+engineInfoEl.innerHTML = `
+สัญญาณแนะนำ :
+<span style="
+font-size:20px;
+font-weight:bold;
+color:${
+   s.raw==="B"
+   ? "#ef4444"
+   : "#3b82f6"
+};
+">
+${s.signal}
+</span><br><br>
+
+📈 ความน่าจะเป็น : ${s.futureProb}%<br>
+
+🔥 ความมั่นใจ : ${s.conf}%<br>
+
+⚠️ ความเสี่ยง : ${s.risk}<br>
+
+🏃 การวิ่งต่อเนื่อง : ${s.streak} ไม้<br>
+
+🌪 ความผันผวน : ${s.volatility}%<br>
+
+  สภาวะโต๊ะ : ${s.regime}<br>
+
+<hr>
+
+  WinRate : ${winrateEl.textContent}%<br>
+
+✅ ชนะ : ${wins}<br>
+
+❌ แพ้ : ${loses}
+
+<hr>
+
+<b> ระบบเรียนรู้ Ai จากคลังข้อมูลสะสมทุกตา</b><br><br>
+
+📌 ผลโหวตล่าสุด<br><br>
+
+แพทเทิร์น :
+แทง <span style="
+color:${lastEngineVotes.pattern==='B'?'#ef4444':
+lastEngineVotes.pattern==='P'?'#3b82f6':'#9ca3af'}">
+${lastEngineVotes.pattern || "-"}
+</span>
+ |
+<span class="${
+s.patternBPercent>s.patternPPercent ? 'blink' : ''
+}" style="color:#ef4444">
+B ${s.patternBPercent}%
+</span>
+ |
+<span class="${
+s.patternPPercent>s.patternBPercent ? 'blink' : ''
+}" style="color:#3b82f6">
+P ${s.patternPPercent}%
+</span><br>
+
+เทรนด์ :
+แทง <span style="
+color:${lastEngineVotes.trend==='B'?'#ef4444':
+lastEngineVotes.trend==='P'?'#3b82f6':'#9ca3af'}">
+${lastEngineVotes.trend || "-"}
+</span>
+ |
+<span class="${
+Number(s.trendBPercent) > Number(s.trendPPercent)
+? 'blink'
+: ''
+}" style="color:#ef4444">
+B ${s.trendBPercent}%
+</span>
+
+|
+<span class="${
+Number(s.trendPPercent) > Number(s.trendBPercent)
+? 'blink'
+: ''
+}" style="color:#3b82f6">
+P ${s.trendPPercent}%
+</span><br>
+สถิติ :
+แทง <span style="
+color:${lastEngineVotes.stat==='B'?'#ef4444':
+lastEngineVotes.stat==='P'?'#3b82f6':'#9ca3af'}">
+${lastEngineVotes.stat || "-"}
+</span>
+
+<span class="${
+s.statBPercent>s.statPPercent ? 'blink' : ''
+}" style="color:#ef4444">
+B ${s.statBPercent}%
+</span>
+ |
+<span class="${
+s.statPPercent>s.statBPercent ? 'blink' : ''
+}" style="color:#3b82f6">
+P ${s.statPPercent}%
+</span><br>
+
+มาร์คอฟ :
+แทง <span style="
+color:${lastEngineVotes.markov==='B'?'#ef4444':
+lastEngineVotes.markov==='P'?'#3b82f6':'#9ca3af'}">
+${lastEngineVotes.markov || "-"}
+</span>
+ |
+<span class="${
+s.markovBPercent>s.markovPPercent ? 'blink' : ''
+}" style="color:#ef4444">
+B ${s.markovBPercent}%
+</span>
+ |
+<span class="${
+s.markovPPercent>s.markovBPercent ? 'blink' : ''
+}" style="color:#3b82f6">
+P ${s.markovPPercent}%
+</span>
+ |
+อัตราชนะ ${
+(
+engineStats.markov.win /
+Math.max(
+1,
+engineStats.markov.win +
+engineStats.markov.lose
+)
+*100
+).toFixed(0)
+}%<br>
+
+<hr>
+
+แพทเทิร์น :
+อัตราชนะ ${
+(
+engineStats.pattern.win /
+Math.max(
+1,
+engineStats.pattern.win +
+engineStats.pattern.lose
+)
+*100
+).toFixed(0)
+}%
+
+|
+
+<span style="color:#fbbf24">
+คะแนน ${engineStats.pattern.elo}
+</span>
+
+<br>
+
+เทรนด์ :
+อัตราชนะ ${
+(
+engineStats.trend.win /
+Math.max(
+1,
+engineStats.trend.win +
+engineStats.trend.lose
+)
+*100
+).toFixed(0)
+}%
+
+|
+
+คะแนน ${engineStats.trend.elo}
+
+<br>
+
+สถิติ :
+อัตราชนะ ${
+(
+engineStats.stat.win /
+Math.max(
+1,
+engineStats.stat.win +
+engineStats.stat.lose
+)
+*100
+).toFixed(0)
+}%
+
+|
+
+คะแนน ${engineStats.stat.elo}
+
+<br>
+
+มาร์คอฟ :
+อัตราชนะ ${
+(
+engineStats.markov.win /
+Math.max(
+1,
+engineStats.markov.win +
+engineStats.markov.lose
+)
+*100
+).toFixed(0)
+}%
+
+|
+
+คะแนน ${engineStats.markov.elo}
+<br>
+
+
+`;
+ save();
+}
+/* ===== LOGIN (API VERSION) ===== */
+async function login(){
+
+  const userInput =
+  document.getElementById("user");
+
+  const passInput =
+  document.getElementById("pass");
+
+  const loginBoxEl =
+  document.getElementById("loginBox");
+
+  const appEl =
+  document.getElementById("mainApp");
+
+  const loginErrEl =
+  document.getElementById("loginMsg");
+
+  loginErrEl.textContent =
+  "กำลังตรวจสอบ License...";
+
+  try{
+
+    const res = await fetch(
+      "https://morning-block-55bb.havanalanna.workers.dev/?user="
+      + encodeURIComponent(userInput.value)
+      + "&pass="
+      + encodeURIComponent(passInput.value)
+    );
+
+    const data = await res.json();
+
+    if(data.status==="ok"){
+
+      loginBoxEl.style.display="none";
+      appEl.style.display="block";
+
+      update();
+
+      const user =
+      userInput.value;
+
+      const pass =
+      passInput.value;
+
+      setInterval(async()=>{
+
+        try{
+
+          const r = await fetch(
+            "https://morning-block-55bb.havanalanna.workers.dev/?user="
+            + encodeURIComponent(user)
+            + "&pass="
+            + encodeURIComponent(pass)
+          );
+
+          const j = await r.json();
+
+          if(j.status!=="ok"){
+
+            alert("⛔ License ถูกปิดใช้งาน");
+            location.reload();
+
+          }
+
+        }catch(e){}
+
+      },30000);
+
+    }else{
+
+      loginErrEl.textContent =
+      "User หรือ Password ไม่ถูกต้อง";
+
+    }
+
+  }catch(e){
+
+    loginErrEl.textContent =
+    "ไม่สามารถเชื่อมต่อ License Server";
+
+  }
+
+}
+document
+.getElementById("showPass")
+.addEventListener("change",function(){
+
+ document.getElementById("pass").type =
+ this.checked
+ ? "text"
+ : "password";
+
+});
+
+// บังคับให้แสดงหน้า Login ทุกครั้ง
+document.getElementById("loginBox")
+.style.display = "flex";
+
+document.getElementById("mainApp")
+.style.display = "none";
+
+update();
+</script>
+</body>
+</html>
